@@ -66,7 +66,7 @@ export const fetchGroqAI = async (text, task) => {
             { role: 'user', content: userContent },
           ],
           temperature: 0.2,
-          max_tokens: 1024,
+          max_tokens: 2048,
         }),
       });
 

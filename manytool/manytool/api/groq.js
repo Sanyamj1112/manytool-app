@@ -87,7 +87,7 @@ export default async function handler(req) {
           { role: 'system', content: 'You are a helpful assistant. Be concise and accurate.' },
           { role: 'user', content: userPrompt },
         ],
-        max_tokens: 1024,
+        max_tokens: 2048,
         temperature: 0.7,
       }),
     });
