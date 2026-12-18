@@ -66,13 +66,13 @@ const Sidebar = ({ isOpen = false, onClose }) => {
 
       {/* Sidebar Container */}
       <aside className={`
-        fixed md:sticky top-[62px] md:top-0 z-50
-        h-[calc(100vh-62px)] md:h-full w-64
+        fixed md:static top-[61px] z-50
+        h-[calc(100vh-61px)] md:h-full w-64
         bg-[#0f172a] border-r border-cyan-500/20 
         overflow-y-auto sidebar-scroll transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
       `}>
-        <div className="p-4 space-y-4">
+        <div className="pt-3 px-4 pb-4 space-y-4">
           
           {/* Sidebar Top Header with Gemini-style Internal Collapse Toggle Button */}
           <div className="flex items-center justify-between px-2 pb-2 border-b border-cyan-900/30">

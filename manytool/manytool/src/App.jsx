@@ -278,7 +278,7 @@ function App() {
                       animate={{ width: '256px', opacity: 1 }}
                       exit={{ width: 0, opacity: 0 }}
                       transition={{ duration: 0.28, ease: 'easeInOut' }}
-                      className="overflow-hidden shrink-0 sticky top-[62px] h-[calc(100vh-62px)] z-30"
+                      className="overflow-hidden shrink-0 sticky top-[61px] h-[calc(100vh-61px)] z-30"
                     >
                       <Sidebar isOpen={true} onClose={() => setIsSidebarOpen(false)} />
                     </motion.div>
