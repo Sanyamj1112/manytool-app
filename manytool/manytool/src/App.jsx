@@ -278,14 +278,14 @@ function App() {
                       animate={{ width: '256px', opacity: 1 }}
                       exit={{ width: 0, opacity: 0 }}
                       transition={{ duration: 0.28, ease: 'easeInOut' }}
-                      className="overflow-hidden shrink-0 sticky top-[57px] h-[calc(100vh-57px)] z-30"
+                      className="overflow-hidden shrink-0 sticky top-[62px] h-[calc(100vh-62px)] z-30"
                     >
                       <Sidebar isOpen={true} onClose={() => setIsSidebarOpen(false)} />
                     </motion.div>
                   )}
                 </AnimatePresence>
 
-                <main className="flex-1 min-h-[calc(100vh-57px)]">
+                <main className="flex-1 min-h-[calc(100vh-62px)]">
                   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <AnimatePresence mode="wait">
                       <Routes>
