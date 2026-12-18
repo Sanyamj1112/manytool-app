@@ -59,11 +59,11 @@ const WordCounter = () => {
       const result = await fetchGroqAI(promptData, task);
       
       if (task === 'complexity') {
-        const [scorePart, reasonPart] = result.split('|');
+        const [scorePart = '', reasonPart = ''] = result.split('|');
         setAnalysis({ 
           title: 'Readability Evaluation',
-          score: scorePart.replace('Score: ', '').trim(),
-          reason: reasonPart.replace('Reason: ', '').trim()
+          score: scorePart.replace('Score:', '').trim(),
+          reason: (reasonPart || result).replace('Reason:', '').trim()
         });
         showToast('Readability evaluation generated!', 'success');
       } else if (task === 'tone') {
@@ -74,7 +74,7 @@ const WordCounter = () => {
         showToast('Improvement suggestions generated!', 'success');
       }
     } catch (err) {
-      showToast('Processing Failed!', 'error');
+      showToast('Processing Failed: ' + (err?.message || 'Unknown error'), 'error');
     } finally {
       setLoading(null);
     }

@@ -5,18 +5,22 @@
  */
 export const config = { runtime: 'edge' };
 
-const ALLOWED_ORIGIN = 'https://manytool.in';
+const ALLOWED_ORIGINS = ['https://manytool.in', 'https://www.manytool.in'];
 
 export default async function handler(req) {
-  // CORS — allow only manytool.in in production
+  // CORS — allow manytool.in, www.manytool.in, localhost, and vercel.app previews
   const origin = req.headers.get('origin') || '';
-  const isAllowed = origin === ALLOWED_ORIGIN || origin.includes('localhost') || origin.includes('vercel.app');
+  const isAllowed =
+    ALLOWED_ORIGINS.includes(origin) ||
+    origin.includes('localhost') ||
+    origin.includes('vercel.app');
+  const corsOrigin = isAllowed ? origin : ALLOWED_ORIGINS[0];
 
   if (req.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
       headers: {
-        'Access-Control-Allow-Origin': isAllowed ? origin : ALLOWED_ORIGIN,
+        'Access-Control-Allow-Origin': corsOrigin,
         'Access-Control-Allow-Methods': 'POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type',
       },
@@ -24,20 +28,29 @@ export default async function handler(req) {
   }
 
   if (req.method !== 'POST') {
-    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), { status: 405 });
+    return new Response(JSON.stringify({ error: 'Method Not Allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+    });
   }
 
   const GROQ_API_KEY = process.env.GROQ_API_KEY;
   if (!GROQ_API_KEY) {
-    return new Response(JSON.stringify({ error: 'Server configuration error' }), { status: 500 });
+    return new Response(JSON.stringify({ error: 'GROQ_API_KEY is missing in Vercel Environment Variables' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+    });
   }
 
   try {
     const body = await req.json();
-    const { text, task } = body;
+    const { text = '', task } = body;
 
-    if (!text || !task) {
-      return new Response(JSON.stringify({ error: 'Missing text or task' }), { status: 400 });
+    if (!task) {
+      return new Response(JSON.stringify({ error: 'Missing task' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+      });
     }
 
     const prompts = {
@@ -58,6 +71,10 @@ export default async function handler(req) {
       return new Response(JSON.stringify({ error: 'Unknown task type' }), { status: 400 });
     }
 
+    const userPrompt = typeof text === 'string' && text.trim()
+      ? `${systemPrompt}\n\n${text}`
+      : systemPrompt;
+
     const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -68,9 +85,9 @@ export default async function handler(req) {
         model: 'openai/gpt-oss-20b',
         messages: [
           { role: 'system', content: 'You are a helpful assistant. Be concise and accurate.' },
-          { role: 'user', content: `${systemPrompt}\n\n${text}` },
+          { role: 'user', content: userPrompt },
         ],
-        max_tokens: 512,
+        max_tokens: 1024,
         temperature: 0.7,
       }),
     });
@@ -79,7 +96,10 @@ export default async function handler(req) {
 
     if (!groqResponse.ok) {
       console.error('Groq API Error:', data);
-      return new Response(JSON.stringify({ error: data.error?.message || 'Groq API error' }), { status: 502 });
+      return new Response(JSON.stringify({ error: data.error?.message || 'Groq API error' }), {
+        status: 502,
+        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': corsOrigin },
+      });
     }
 
     const result = data.choices?.[0]?.message?.content || '';
@@ -87,7 +107,7 @@ export default async function handler(req) {
       status: 200,
       headers: {
         'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': isAllowed ? origin : ALLOWED_ORIGIN,
+        'Access-Control-Allow-Origin': corsOrigin,
       },
     });
   } catch (err) {

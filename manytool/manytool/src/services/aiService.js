@@ -19,6 +19,8 @@ const prompts = {
 };
 
 export const fetchGroqAI = async (text, task) => {
+  let proxyError = null;
+
   // 1. Try secure /api/groq proxy first
   try {
     const response = await fetch('/api/groq', {
@@ -27,9 +29,16 @@ export const fetchGroqAI = async (text, task) => {
       body: JSON.stringify({ text, task }),
     });
 
-    if (response.ok) {
-      const data = await response.json();
-      if (data.result) return data.result;
+    const contentType = response.headers.get('content-type') || '';
+    const isJson = contentType.includes('application/json');
+    const data = isJson ? await response.json() : null;
+
+    if (response.ok && data?.result) {
+      return data.result;
+    }
+
+    if (data?.error) {
+      proxyError = data.error;
     }
   } catch (proxyErr) {
     // Proxy not available (e.g. running locally under plain Vite)
@@ -40,6 +49,10 @@ export const fetchGroqAI = async (text, task) => {
   if (localKey) {
     try {
       const prompt = prompts[task] || 'Analyze and format the text.';
+      const userContent = typeof text === 'string' && text.trim()
+        ? `${prompt}\n\nText: ${text}`
+        : prompt;
+
       const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
@@ -50,7 +63,7 @@ export const fetchGroqAI = async (text, task) => {
           model: 'openai/gpt-oss-20b',
           messages: [
             { role: 'system', content: 'You are a high-speed text processing engine. Respond strictly with the requested output.' },
-            { role: 'user', content: `${prompt}\n\nText: ${text}` },
+            { role: 'user', content: userContent },
           ],
           temperature: 0.2,
           max_tokens: 1024,
@@ -68,5 +81,5 @@ export const fetchGroqAI = async (text, task) => {
     }
   }
 
-  throw new Error('API key is not configured. Please set GROQ_API_KEY.');
+  throw new Error(proxyError || 'API key is not configured. Please set GROQ_API_KEY.');
 };
