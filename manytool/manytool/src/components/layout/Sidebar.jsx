@@ -60,14 +60,14 @@ const Sidebar = ({ isOpen = false, onClose }) => {
       {isOpen && (
         <div 
           onClick={onClose} 
-          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm"
+          className="fixed inset-0 top-[61px] bg-black/60 z-40 md:hidden backdrop-blur-sm"
         />
       )}
 
       {/* Sidebar Container */}
       <aside className={`
-        fixed md:static top-[61px] z-50
-        h-[calc(100vh-61px)] md:h-full w-64
+        fixed md:static top-[61px] left-0 z-50
+        h-[calc(100vh-61px)] supports-[height:100dvh]:h-[calc(100dvh-61px)] md:h-full w-64
         bg-[#0f172a] border-r border-cyan-500/20 
         overflow-y-auto sidebar-scroll transition-transform duration-300 ease-in-out
         ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}

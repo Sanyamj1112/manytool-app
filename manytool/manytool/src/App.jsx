@@ -219,6 +219,18 @@ function HomePage() {
 
 // ─── Main App ───
 function App() {
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const onChange = (e) => setIsDesktop(e.matches);
+    setIsDesktop(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(() => {
     if (typeof window === 'undefined') return false;
     const isMobile = window.innerWidth < 1024;
@@ -273,19 +285,33 @@ function App() {
                 {/* Sidebar */}
                 <AnimatePresence>
                   {isSidebarOpen && (
-                    <motion.div
-                      initial={{ width: 0, opacity: 0 }}
-                      animate={{ width: '256px', opacity: 1 }}
-                      exit={{ width: 0, opacity: 0 }}
-                      transition={{ duration: 0.28, ease: 'easeInOut' }}
-                      className="overflow-hidden shrink-0 sticky top-[61px] h-[calc(100vh-61px)] z-30"
-                    >
-                      <Sidebar isOpen={true} onClose={() => setIsSidebarOpen(false)} />
-                    </motion.div>
+                    isDesktop ? (
+                      <motion.div
+                        key="desktop-sidebar"
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: '256px', opacity: 1 }}
+                        exit={{ width: 0, opacity: 0 }}
+                        transition={{ duration: 0.28, ease: 'easeInOut' }}
+                        className="overflow-hidden shrink-0 sticky top-[61px] h-[calc(100vh-61px)] supports-[height:100dvh]:h-[calc(100dvh-61px)] z-30"
+                      >
+                        <Sidebar isOpen={true} onClose={() => setIsSidebarOpen(false)} />
+                      </motion.div>
+                    ) : (
+                      <motion.div
+                        key="mobile-sidebar"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.2 }}
+                        className="fixed inset-0 top-[61px] z-30 md:hidden"
+                      >
+                        <Sidebar isOpen={true} onClose={() => setIsSidebarOpen(false)} />
+                      </motion.div>
+                    )
                   )}
                 </AnimatePresence>
 
-                <main className="flex-1 min-h-[calc(100vh-62px)]">
+                <main className="flex-1 min-h-[calc(100vh-61px)] supports-[height:100dvh]:min-h-[calc(100dvh-61px)]">
                   <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
                     <AnimatePresence mode="wait">
                       <Routes>
